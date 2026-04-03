@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgres:16
+    container_name: ai_agent_db
+    environment:
+      POSTGRES_DB: ai_agent_db
+      POSTGRES_USER: aiagentuser
+      POSTGRES_PASSWORD: aiagentpass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: ./backend
+    container_name: ai_agent_web
+    command: python -m gunicorn config.wsgi:application --bind 0.0.0.0:8000
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
